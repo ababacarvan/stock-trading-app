@@ -1,0 +1,34 @@
+
+spring:
+  application:
+    name: ai-agentic
+
+  cloud:
+    discovery:
+      enabled: true
+
+  ai:
+    mcp:
+      client:
+        streamable-http:
+          connections:
+            order-server:
+              url: http://localhost:8082/mcp
+            user-server:
+              url: http://localhost:8081/mcp
+            market-server:
+              url: http://localhost:8083/mcp
+            portfolio-server:
+              url: http://localhost:8084/mcp
+
+    openai:
+      chat:
+        replay-reasoning-content: false
+        options:
+          model: openai/gpt-oss-120b
+
+      base-url: ${BASE_API_URL}
+      api-key: ${API_KEY}
+
+server:
+  port: 8089

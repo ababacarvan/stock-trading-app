@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: api-gateway
+
+  :cloud:
+    discovery:
+      enabled: true
+server:
+  port: 8888
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+jwt:
+  secret: 7Yxq2K9mV4pL8sN1cF6hJ0wR3aT5uE9iB2oG7dXkM4Q=
