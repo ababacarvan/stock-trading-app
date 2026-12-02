@@ -8,46 +8,6 @@ Stock Trading App est une plateforme de trading boursier simulée, construite se
 
 Le projet démontre une maîtrise complète de l'écosystème Spring Boot 4 / Spring AI 2.1, couplée à une couche Python pour l'orchestration d'agents LLM, le tout relié par un API Gateway sécurisé et un service discovery Eureka.
 ------------------------------------------------------------------------------------------------------
-🏗 Architecture
-text
-┌─────────────────────────────────────────────────────────────────────┐
-│                        CLIENT (Web / Mobile)                        │
-└─────────────────────────────────────────────────────────────────────┘
-│
-▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                    API GATEWAY (Spring Cloud)                       │
-│         • JWT Authentication  • Routage dynamique Eureka            │
-│         • Injection X-User-Id  • CORS                               │
-└─────────────────────────────────────────────────────────────────────┘
-│
-┌─────────────┬───────────┼───────────┬─────────────┐
-▼             ▼           ▼           ▼             ▼
-┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐
-│  User    │ │  Order   │ │  Market  │ │Portfolio │ │   AI     │
-│ Service  │ │ Service  │ │  Data    │ │ Service  │ │ Services │
-│  :8081   │ │  :8082   │ │  :8083   │ │  :8084   │ │  :8085   │
-└──────────┘ └──────────┘ └──────────┘ └──────────┘ │  :8089   │
-│            │           │           │        └──────────┘
-└────────────┴─────┬─────┴───────────┘              │
-▼                                │
-┌────────────────────────┐                    │
-│  Kafka (Event Bus)     │                    │
-│  • user.registered     │                    │
-│  • order.executed      │                    │
-│  • stock.price.updated │                    │
-└────────────────────────┘                    │
-│                                │
-▼                                ▼
-┌────────────────────────┐      ┌──────────────────────┐
-│  Redis (Cache)         │      │   MCP Protocol       │
-│  • Prix temps réel     │      │  (Streamable HTTP)   │
-└────────────────────────┘      └──────────────────────┘
-
-
-
-
---------------------------------------------------------------------------------------------------------------
 🛠 Stack technique
 
 Catégorie	Technologies
@@ -163,18 +123,7 @@ market-service ──STOMP──▶ /topic/prices/{symbol} ──▶ Clients fro
 🤖 Intelligence Artificielle
 Le projet implémente deux agents IA complémentaires exploitant le Model Context Protocol (MCP) — standard ouvert permettant à un LLM de découvrir et d'appeler dynamiquement des outils exposés par des services distants.
 
-Architecture MCP
-text
-┌──────────────────┐         ┌─────────────────────────────┐
-│   ai-service     │◀──MCP──▶│  user-server     :8081/mcp  │
-│   (Python)       │         │  order-server    :8082/mcp  │
-│   FastAPI        │         │  market-server   :8083/mcp  │
-│   LangChain      │         │  portfolio-server:8084/mcp  │
-└──────────────────┘         └─────────────────────────────┘
-┌──────────────────┐                    ▲
-│   ai-agentic     │◀──────MCP──────────┘
-│   (Spring AI)    │
-└──────────────────┘
+
 Capacités de l'agent
 L'utilisateur peut demander en langage naturel :
 
