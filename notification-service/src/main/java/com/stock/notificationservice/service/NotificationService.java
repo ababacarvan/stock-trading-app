@@ -1,3 +1,4 @@
+
 package com.stock.notificationservice.service;
 
 import com.stock.notificationservice.client.UserClientRequest;
@@ -15,77 +16,209 @@ import java.util.Map;
 @Slf4j
 @RequiredArgsConstructor
 public class NotificationService {
+
     private final UserClientRequest userClientRequest;
+    private final BrevoEmailService brevoEmailService;
 
-    @KafkaListener(topics = "order.executed", groupId = "notification-service-group")
-    public void consumeOrderExecutedTopic(@Payload Map<String, Object> payload){
-        log.info("Executed Topic sending notification to User {}", payload.get("userId".toString()));
+    /***
+     * Order Executed
+     *
+     * @param payload
+     */
+
+    @KafkaListener(
+            topics = "order.executed",
+            groupId = "notification-service-group"
+    )
+    public void consumeOrderExecutedTopic(
+            @Payload Map<String, Object> payload
+    ) {
+
         try {
-            String orderId = (String) payload.get("orderId");
-            String userId = (String) payload.get("userId");
-            String symbol = (String) payload.get("symbol");
-            String type = (String) payload.get("type");
-            int quantity = Integer.parseInt(payload.get("quantity").toString());
-            BigDecimal totalAmount = new BigDecimal(payload.get("TotalAmount").toString());
-            BigDecimal price = new BigDecimal(payload.get("price").toString());
 
-            String message = String.format(
-                    "%s %s shares of %s at %s. Total: %s",
-                    type, quantity, symbol, price, totalAmount
+            String userId = payload.get("userId").toString();
+            String orderId = payload.get("orderId").toString();
+            String symbol = payload.get("symbol").toString();
+            String type = payload.get("type").toString();
+
+            int quantity = Integer.parseInt(
+                    payload.get("quantity").toString()
             );
 
-            sendNotification(userId,
-                            type.equals("BUY")
-                    ? "ORDER EXECUTED BUY"
-                                    : "ORDER EXECUTED SELL"
-            ,message);
-        } catch (Exception e) {
-            log.error("Error to send the notification: {}", e.getMessage());
-            throw new RuntimeException(e);
-        }
-    }
-    @KafkaListener(topics = "order.failed", groupId = "notification-service-group")
-    public void consumeOrderFailedTopic(@Payload Map<String, Object> payload){
-        try {
-            String userId = (String) payload.get("userId");
-            String symbol = (String) payload.get("symbol");
-            String reason = (String) payload.get("reason");
-            String message = String.format(
-                    "Your order of %s failed. Reason: %s",
-                    symbol, reason
+            BigDecimal price = new BigDecimal(
+                    payload.get("price").toString()
             );
 
-            sendNotification(userId, "ORDER FAILED", message);
+            Object amount = payload.containsKey("totalAmount")
+                    ? payload.get("totalAmount")
+                    : payload.get("TotalAmount");
+
+            BigDecimal totalAmount = new BigDecimal(
+                    amount.toString()
+            );
+
+            String subject = "BUY".equalsIgnoreCase(type)
+                    ? "ORDER EXECUTED - BUY"
+                    : "ORDER EXECUTED - SELL";
+
+            String message = String.format(
+                    "Your %s order for %d shares of %s " +
+                            "has been successfully executed.",
+                    type, quantity, symbol
+            );
+
+            String html = """
+                    <h2>Order Successfully Executed!</h2>
+                    <p>%s</p>
+                    <hr>
+                    <p><b>Order ID:</b> %s</p>
+                    <p><b>Symbol:</b> %s</p>
+                    <p><b>Type:</b> %s</p>
+                    <p><b>Quantity:</b> %d</p>
+                    <p><b>Price:</b> %s</p>
+                    <p><b>Total Amount:</b> %s</p>
+                    <p>Thank you for using Stock Trading Platform.</p>
+                    """.formatted(
+                    message,
+                    orderId,
+                    symbol,
+                    type,
+                    quantity,
+                    price,
+                    totalAmount
+            );
+
+            sendNotification(userId, subject, html);
 
         } catch (Exception e) {
-            log.error("Error: {}", e.getMessage());
+
+            log.error(
+                    "Error processing executed order notification",
+                    e
+            );
+
             throw new RuntimeException(e);
         }
     }
 
-    @KafkaListener(topics = "user.registered", groupId = "notification-service-group")
-    public void consumeUserRegisterTopic(@Payload Map<String, Object> payload){
+    // ==========================================
+    // ORDER FAILED
+    // ==========================================
+
+    @KafkaListener(
+            topics = "order.failed",
+            groupId = "notification-service-group"
+    )
+    public void consumeOrderFailedTopic(
+            @Payload Map<String, Object> payload
+    ) {
+
         try {
-            String userId = (String) payload.get("userId");
-            String firstName = (String) payload.get("firstName");
-            String lastName = (String) payload.get("lastName");
 
-            String message = String.format("Hello %s %s. Your account has been created. Click on this link to activate it.",
-                    firstName, lastName);
-            sendNotification(userId, "Welcome to Stock Trading Platform", message);
-        }catch (Exception e){
-            log.error("Error: {}", e.getMessage());
+            String userId = payload.get("userId").toString();
+            String symbol = payload.get("symbol").toString();
+            String reason = payload.get("reason").toString();
+
+            String subject = "ORDER FAILED - " + symbol;
+
+            String html = """
+                    <h2>Order Failed!</h2>
+                    <p>Unfortunately, your order for <b>%s</b>
+                    could not be executed.</p>
+                    <p><b>Reason:</b> %s</p>
+                    <p>Please check your account and try again.</p>
+                    """.formatted(symbol, reason);
+
+            sendNotification(userId, subject, html);
+
+        } catch (Exception e) {
+
+            log.error(
+                    "Error processing failed order notification",
+                    e
+            );
+
             throw new RuntimeException(e);
         }
     }
 
-    private void sendNotification(String userId, String title, String message){
-        UserResponse userResponse = userClientRequest.getUserById(userId);
-        log.info("----------------------------------------------");
-        log.info("Title {}", title);
-        log.info("Message {}", message);
-        log.info("Notification sent Successfully");
-        log.info("----------------------------------------------");
+    // ==========================================
+    // USER REGISTERED
+    // ==========================================
 
+    @KafkaListener(
+            topics = "user.registered",
+            groupId = "notification-service-group"
+    )
+    public void consumeUserRegisterTopic(
+            @Payload Map<String, Object> payload
+    ) {
+
+        try {
+
+            String userId = payload.get("userId").toString();
+            String firstName = payload.get("firstName").toString();
+            String lastName = payload.get("lastName").toString();
+
+            String subject = "Welcome to Stock Trading Platform!";
+
+            String html = """
+                    <h1>Welcome %s %s!</h1>
+                    <p>Your account has been successfully created.</p>
+                    <p>You can now enjoy our Stock Trading Platform.</p>
+                    <p>Thank you for joining us!</p>
+                    """.formatted(firstName, lastName);
+
+            sendNotification(userId, subject, html);
+
+        } catch (Exception e) {
+
+            log.error(
+                    "Error processing user registration notification",
+                    e
+            );
+
+            throw new RuntimeException(e);
+        }
+    }
+
+    // ==========================================
+    // SEND NOTIFICATION
+    // ==========================================
+
+    private void sendNotification(
+            String userId,
+            String subject,
+            String html
+    ) {
+
+        UserResponse userResponse =
+                userClientRequest.getUserById(userId);
+
+        if (userResponse == null ||
+                userResponse.getEmail() == null ||
+                userResponse.getEmail().isBlank()) {
+
+            throw new IllegalStateException(
+                    "User email not found for userId: " + userId
+            );
+        }
+
+        String recipientName = (
+                userResponse.getFirstName() + " " +
+                        userResponse.getLastName()
+        ).trim();
+
+        brevoEmailService.sendEmail(
+                userResponse.getEmail(),
+                recipientName,
+                subject,
+                html
+        );
+
+        log.info(
+                "Notification successfully sent to user {}",
+                userId
+        );
     }
 }

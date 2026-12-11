@@ -83,8 +83,7 @@ public class JwtAuthGlobalFilter implements GlobalFilter, Ordered {
 
         log.debug("Authenticated user ID: {}", userId);
 
-        // 7. Supprimer les headers d'identité fournis par le client
-        // et ajouter le userId provenant du JWT vérifié.
+
         ServerHttpRequest modifiedRequest = request.mutate()
                 .headers(headers -> {
                     headers.remove("X-User-Id");

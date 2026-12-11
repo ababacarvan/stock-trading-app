@@ -162,7 +162,7 @@ public class UserService {
                 .createdAt(user.getCreatedAt())
                 .accessToken(accessToken)
                 .refreshToken(refreshToken)
-                .tokenType("")
+                .tokenType("Bearer")
                 .build();
         return authResponse;
     }

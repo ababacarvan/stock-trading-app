@@ -1,0 +1,18 @@
+2026-12-11 11:58:17.469499+01:00 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Erreur de syntaxe dans l'instruction SQL "\000d\000a    create table [*]order (\000d\000a        id varchar(255) not null,\000d\000a        created_at timestamp(6),\000d\000a        executed_at timestamp(6),\000d\000a        failure_reason varchar(255),\000d\000a        price numeric(38,2),\000d\000a        quantity integer not null,\000d\000a        status enum ('EXECUTED','FAILED','PENDING'),\000d\000a        symbol varchar(255),\000d\000a        total_amount numeric(38,2),\000d\000a        type enum ('BUY','SELL'),\000d\000a        user_id varchar(255),\000d\000a        primary key (id)\000d\000a    )"; attendu "identifier"
+Syntax error in SQL statement "\000d\000a    create table [*]order (\000d\000a        id varchar(255) not null,\000d\000a        created_at timestamp(6),\000d\000a        executed_at timestamp(6),\000d\000a        failure_reason varchar(255),\000d\000a        price numeric(38,2),\000d\000a        quantity integer not null,\000d\000a        status enum ('EXECUTED','FAILED','PENDING'),\000d\000a        symbol varchar(255),\000d\000a        total_amount numeric(38,2),\000d\000a        type enum ('BUY','SELL'),\000d\000a        user_id varchar(255),\000d\000a        primary key (id)\000d\000a    )"; expected "identifier"; SQL statement:
+
+    create table order (
+        id varchar(255) not null,
+        created_at timestamp(6),
+        executed_at timestamp(6),
+        failure_reason varchar(255),
+        price numeric(38,2),
+        quantity integer not null,
+        status enum ('EXECUTED','FAILED','PENDING'),
+        symbol varchar(255),
+        total_amount numeric(38,2),
+        type enum ('BUY','SELL'),
+        user_id varchar(255),
+        primary key (id)
+    ) [42001-252]

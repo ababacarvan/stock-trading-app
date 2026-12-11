@@ -46,6 +46,6 @@ management:
         include: health,info
 
 jwt:
-  secret: ${JWT_SECRET}
+  secret: ${jwt-secret}
   access-token-expiration: ${ACCESS_EXPIRATION}
   refresh-token-expiration: ${TOKEN_EXPIRATION}
