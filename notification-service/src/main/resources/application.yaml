@@ -43,6 +43,12 @@ spring:
         spring.json.use.type.headers: false
         spring.json.value.default.type: java.util.HashMap
 
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    listener:
+      ack-mode: record
+
 server:
   port: 8086
 
